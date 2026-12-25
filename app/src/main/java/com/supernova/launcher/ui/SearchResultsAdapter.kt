@@ -200,6 +200,10 @@ class SearchResultsAdapter(
     // straight to "Search with".
     var showNoMatches = true
 
+    // The space above the shortcuts, set off from the app tiles; the
+    // floating window, already tight around its rows, goes without.
+    var sectionGaps = true
+
     // oneRowApps: the app tiles are capped to a single grid row.
     fun submitResults(
         results: List<SearchResult>,
@@ -334,7 +338,7 @@ class SearchResultsAdapter(
         val row = rows[position]
         if (holder is RowHolder) {
             val view = holder.itemView
-            val gap = row is Row.Result && row.sectionStart
+            val gap = sectionGaps && row is Row.Result && row.sectionStart
             (view.layoutParams as ViewGroup.MarginLayoutParams).topMargin =
                 if (gap) view.resources.getDimensionPixelSize(R.dimen.space_ms) else 0
         }

@@ -552,6 +552,7 @@ class SearchController(
         val columns = gridColumns()
         // Not in the key: the submit that follows every call rebinds the tiles.
         surface.adapter.tileLook = drawerTiles?.invoke()
+        surface.adapter.sectionGaps = !(windowMode() && surface.plate == SurfaceId.SEARCH_WINDOW)
         // Unstyled, the plate's text follows the drawer's color and opacity.
         val key = listOf(
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor,
