@@ -2182,6 +2182,10 @@ object SettingsCatalogue {
                 searchTitles = listOf(R.string.style_home_label_color)
             ),
             SettingItem.StyleTarget(R.string.settings_section_drawer, SurfaceId.DRAWER, { actions.openStylePicker(SurfaceId.DRAWER) }),
+            SettingItem.StyleTarget(
+                R.string.style_search_window, SurfaceId.SEARCH_WINDOW,
+                { actions.openStylePicker(SurfaceId.SEARCH_WINDOW) }
+            ),
             SettingItem.StyleTarget(R.string.settings_section_dock, SurfaceId.DOCK, { actions.openStylePicker(SurfaceId.DOCK) }),
             SettingItem.StyleTarget(R.string.settings_section_folders, SurfaceId.FOLDER, { actions.openStylePicker(SurfaceId.FOLDER) }),
             SettingItem.StyleTarget(R.string.style_popup, SurfaceId.POPUP, { actions.openStylePicker(SurfaceId.POPUP) }),

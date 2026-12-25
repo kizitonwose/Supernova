@@ -11,8 +11,12 @@ import kotlinx.serialization.json.Json
 // HOME is the home screen's own background: a color laid over the wallpaper,
 // transparent unless one is picked. CARDS is the plate of every card (the
 // feed's, the drawer's and search's), which wore POPUP's colours before it
-// had its own and still does until it is styled.
-enum class SurfaceId { DRAWER, DOCK, FOLDER, POPUP, SEARCH_BAR, DRAWER_SEARCH_BAR, SETTINGS, HOME, CARDS }
+// had its own and still does until it is styled. SEARCH_WINDOW is the search
+// panel's plate (full-screen or floating), which wears DRAWER's colours until
+// it is styled.
+enum class SurfaceId {
+    DRAWER, DOCK, FOLDER, POPUP, SEARCH_BAR, DRAWER_SEARCH_BAR, SETTINGS, HOME, CARDS, SEARCH_WINDOW
+}
 
 // Tonal-palette roles, matching Material's accent1/accent2/neutral1/neutral2
 // ramps. SECONDARY is the themed icons' dark plate (ThemedColors); the Style
