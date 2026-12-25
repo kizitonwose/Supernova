@@ -847,6 +847,7 @@
     <string name="palette_seed_invalid">Not a valid hex color</string>
     <string name="style_popup">Popup menu</string>
     <string name="style_cards">Cards</string>
+    <string name="style_search_window">Search window</string>
     <string name="style_bar_glass_note">Glass takes the place of the surface color. It\'s set on the bar\'s own page.</string>
     <!-- The parts of a surface (dock, drawer, ...) whose color can be set. -->
     <string name="style_slot_surface">Background</string>

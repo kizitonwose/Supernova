@@ -2204,6 +2204,10 @@ object SettingsCatalogue {
             // here beside the other surfaces' text colours (#473).
             rows.color(R.string.style_home_label_color, { it.labelColor }) { viewModel.set(Pref.labelColor, it) },
             SettingItem.StyleTarget(R.string.settings_section_drawer, SurfaceId.DRAWER, { actions.openStylePicker(SurfaceId.DRAWER) }),
+            SettingItem.StyleTarget(
+                R.string.style_search_window, SurfaceId.SEARCH_WINDOW,
+                { actions.openStylePicker(SurfaceId.SEARCH_WINDOW) }
+            ),
             SettingItem.StyleTarget(R.string.settings_section_dock, SurfaceId.DOCK, { actions.openStylePicker(SurfaceId.DOCK) }),
             SettingItem.StyleTarget(R.string.settings_section_folders, SurfaceId.FOLDER, { actions.openStylePicker(SurfaceId.FOLDER) }),
             SettingItem.StyleTarget(R.string.style_popup, SurfaceId.POPUP, { actions.openStylePicker(SurfaceId.POPUP) }),

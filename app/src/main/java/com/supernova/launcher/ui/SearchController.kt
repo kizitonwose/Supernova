@@ -149,6 +149,9 @@ class SearchController(
         // What an empty query shows.
         val onEmptyQuery: (Surface) -> Unit
     ) {
+        // The plate the results sit on: the search window's, or the drawer's.
+        var plate: SurfaceId = SurfaceId.SEARCH_WINDOW
+
         // A query that led somewhere is kept for the empty window's
         // Recent searches.
         fun afterLaunch() {
@@ -197,6 +200,7 @@ class SearchController(
             input, ghost, results, cards, afterLaunch, dismiss,
             onEmptyQuery = { it.adapter.clear() }
         )
+        surface.plate = SurfaceId.DRAWER
         surface.adapter.showNoMatches = false
         drawerSurface = surface
         return object : DrawerSearch {
@@ -548,14 +552,16 @@ class SearchController(
         val columns = gridColumns()
         // Not in the key: the submit that follows every call rebinds the tiles.
         surface.adapter.tileLook = drawerTiles?.invoke()
+        // Unstyled, the plate's text follows the drawer's color and opacity.
         val key = listOf(
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor,
+            prefs.drawerBgColor, prefs.drawerBgOpacity,
             prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.labelConfig, columns
         )
         if (key == surface.appliedStyle) return
         surface.appliedStyle = key
         val styles = Styles.resolve(binding.root.context, prefs)
-        val plate = styles.of(SurfaceId.DRAWER)
+        val plate = styles.of(surface.plate)
         val cards = styles.of(SurfaceId.CARDS)
         surface.adapter.columns = columns
         surface.adapter.setAppearance(plate.accent, plate.text, cards.surface, cards.text)
@@ -773,22 +779,26 @@ class SearchController(
 
     private fun applyStyle(ui: ViewSearchOverlayBinding) {
         val prefs = viewModel.state.value.prefs
+        // Unstyled, the plate wears the drawer's surface, so the drawer's
+        // color and opacity prefs belong here too; without them an opacity
+        // change waited for another pref to move before the window took it.
         val key = listOf(
             prefs.searchBarConfig, prefs.themedIcons,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor,
+            prefs.drawerBgColor, prefs.drawerBgOpacity,
             prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.searchWindowMode,
             prefs.searchWindowHint
         )
         if (key == appliedStyle) return
         appliedStyle = key
         val styles = Styles.resolve(binding.root.context, prefs)
-        // Search window: the plate wears the drawer's surface and the
-        // pill on it the search bar's, so the two read as bar-on-drawer the
-        // way the drawer's own field does. A style-picker alpha below 1.0 is
-        // a deliberate user choice and passes through.
+        // Search window: the plate wears its own surface (the drawer's until
+        // styled) and the pill on it the search bar's, so the two read as
+        // bar-on-drawer the way the drawer's own field does. A style-picker
+        // alpha below 1.0 is a deliberate user choice and passes through.
         // WINDOW mode (D2) floats the panel as a rounded inset card instead
         // of the full-screen sheet.
-        val resolved = styles.of(SurfaceId.DRAWER)
+        val resolved = styles.of(SurfaceId.SEARCH_WINDOW)
         val bar = styles.of(SurfaceId.SEARCH_BAR)
         val windowMode = windowMode()
         val params = ui.root.layoutParams as? android.view.ViewGroup.MarginLayoutParams
