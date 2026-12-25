@@ -320,10 +320,12 @@ private class TabPage(context: Context) : LinearLayout(context) {
             row.bindLabeled(shown, look.textColor, look.columns, look.sidePaddingDp, look.cell)
             row.visibility = if (entries.isEmpty()) INVISIBLE else VISIBLE
         }
-        // The two rows sit as close as a grid's: the room a lone row keeps
-        // above and below stays only outside the pair.
-        rows.first().let { it.setPadding(it.paddingLeft, it.paddingTop, it.paddingRight, 0) }
-        rows.last().let { it.setPadding(it.paddingLeft, 0, it.paddingRight, it.paddingBottom) }
+        // 16dp from one row's names to the next row's icons (each cell
+        // keeps 6dp of its own above and below), and 22dp under the last
+        // row's names with the window's own foot (WINDOW_FOOT_DP, 8dp). A
+        // lone row's room above stays above the pair.
+        rows.first().let { it.setPadding(it.paddingLeft, it.paddingTop, it.paddingRight, it.dp(ROW_GAP_DP)) }
+        rows.last().let { it.setPadding(it.paddingLeft, 0, it.paddingRight, it.dp(ROWS_BOTTOM_DP)) }
     }
 }
 
@@ -331,6 +333,11 @@ private class TabPage(context: Context) : LinearLayout(context) {
 private fun SearchAppTab.besideFor(x: Float): SearchAppTab? =
     if (x == 0f) null else SearchAppTab.entries.getOrNull(ordinal + if (x < 0) 1 else -1)
 
+// Between the rows, on top of their cells' 6dp each: 16dp in all.
+private const val ROW_GAP_DP = 4
+// Under the last row, with its cells' 6dp and the window's 8dp: 22dp,
+// so the pair takes the height it did before the gap between them grew.
+private const val ROWS_BOTTOM_DP = 8
 private const val LABEL_SP = 14f
 private const val LABEL_PAD_DP = 14
 private const val UNDERLINE_DP = 3
