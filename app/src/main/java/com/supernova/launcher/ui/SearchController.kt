@@ -691,7 +691,13 @@ class SearchController(
         // queries, so turning Recent searches back on brings them back.
         // Suggested apps covers the tabs too.
         val tab = appTab.tab.takeIf { windowMode() && prefs.searchRecentApps }
-        val frequent = if (prefs.searchRecentApps) viewModel.suggestedApps(tab, gridColumns()) else emptyList()
+        // With the tabs, every tab's apps come along for the swipe between them.
+        val tabApps = tab?.let { viewModel.tabApps(gridColumns()) }.orEmpty()
+        val frequent = when {
+            !prefs.searchRecentApps -> emptyList()
+            tab != null -> tabApps[tab].orEmpty()
+            else -> viewModel.suggestedApps(null, gridColumns())
+        }
         val queries = prefs.visibleRecentQueries(recentQueries)
         // The user's own pinned shortcuts. "Search app shortcuts" is about
         // what a query finds, so it leaves these alone.
@@ -721,7 +727,7 @@ class SearchController(
         val surface = overlaySurface ?: return
         styleSurface(surface)
         surface.adapter.submitZeroState(
-            prefs, shortcuts, frequent, allApps, folders, queries, tab
+            prefs, shortcuts, frequent, allApps, folders, queries, tab, tabApps
         )
     }
 

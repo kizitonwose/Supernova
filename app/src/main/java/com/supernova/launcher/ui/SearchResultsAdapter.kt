@@ -86,8 +86,8 @@ class SearchResultsAdapter(
         data class Result(val result: SearchResult, val sectionStart: Boolean = false) : Row
         data class Header(@StringRes val title: Int) : Row
         data class Frequent(val apps: List<LaunchableApp>) : Row
-        // The WINDOW card's tabs: the picked one and its apps.
-        data class AppTabs(val tab: SearchAppTab, val apps: List<LaunchableApp>) : Row
+        // The WINDOW card's tabs: the picked one, and every tab's apps.
+        data class AppTabs(val tab: SearchAppTab, val apps: Map<SearchAppTab, List<LaunchableApp>>) : Row
         data class Shortcuts(val pills: List<PinnedShortcuts.Pill>) : Row
         object Divider : Row
         // Tiles; each app carries the matched ranges to embolden (none in
@@ -257,7 +257,10 @@ class SearchResultsAdapter(
         folders: List<SearchResult.Folder> = emptyList(),
         recents: List<String> = emptyList(),
         // The WINDOW card's tabs, in place of the frequent row; null for none.
-        appTab: SearchAppTab? = null
+        appTab: SearchAppTab? = null,
+        // Every tab's apps, for the swipe between them; frequentApps is the
+        // picked tab's.
+        tabApps: Map<SearchAppTab, List<LaunchableApp>> = emptyMap()
     ) {
         this.prefs = prefs
         rows.clear()
@@ -267,7 +270,7 @@ class SearchResultsAdapter(
         }
         if (shortcuts.isNotEmpty()) rows.add(Row.Shortcuts(shortcuts))
         if (appTab != null) {
-            rows.add(Row.AppTabs(appTab, frequentApps))
+            rows.add(Row.AppTabs(appTab, tabApps + (appTab to frequentApps)))
         } else if (frequentApps.isNotEmpty()) {
             rows.add(Row.Frequent(frequentApps))
         }
@@ -862,7 +865,13 @@ class SearchResultsAdapter(
     ) : RecyclerView.ViewHolder(view) {
         fun bind(row: Row.AppTabs) {
             view.onPick = { onAppTab(it) }
-            view.bind(row.tab, row.apps.map(::appEntry), columns, textColor, accentColor, gridSideDp(), appCellLook())
+            view.slideDuration = prefs?.takeIf(Animations::enabled)?.let { shown ->
+                { base: Long -> Animations.duration(shown, base) }
+            }
+            // A tab's cells are made when it shows, so the tabs not looked
+            // at load no icons.
+            val entries = { tab: SearchAppTab -> row.apps[tab].orEmpty().map(::appEntry) }
+            view.bind(row.tab, entries, columns, textColor, accentColor, gridSideDp(), appCellLook())
         }
     }
 

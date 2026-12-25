@@ -1374,6 +1374,17 @@ class LauncherViewModel(
         SearchAppTabs.apps(tab, visibleApps(), usage(), System.currentTimeMillis(), columns * SearchAppTabs.ROWS)
     }
 
+    // Every tab's apps at once, so the WINDOW card can show the next tab's
+    // while a swipe drags it in.
+    fun tabApps(columns: Int): Map<SearchAppTab, List<LaunchableApp>> {
+        val apps = visibleApps()
+        val usage = usage()
+        val now = System.currentTimeMillis()
+        return SearchAppTab.entries.associateWith { tab ->
+            SearchAppTabs.apps(tab, apps, usage, now, columns * SearchAppTabs.ROWS)
+        }
+    }
+
     suspend fun searchAppTab(): SearchAppTab = SearchAppTabs.of(preferences.searchAppTab())
 
     fun setSearchAppTab(tab: SearchAppTab) = persist { preferences.setSearchAppTab(tab.name) }
