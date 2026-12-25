@@ -238,9 +238,19 @@ class ActionPickerSheet private constructor(
             Row(viewModel.appCatalog().iconFor(app), app.label) { pickAppOrShortcut(app) }
         }
 
-    // The app itself, or one of its own shortcuts when it has any.
+    // The app itself, or one of its own shortcuts when it has any. The Apps
+    // list alone (a feed card's actions, the search window's pins) also
+    // offers the shortcuts added to the home screen from inside the app,
+    // which it doesn't list as its own; both find those again by id.
     private fun pickAppOrShortcut(app: LaunchableApp) {
-        val shortcuts = viewModel.appCatalog().appShortcuts(app.packageName, app.userSerial)
+        val catalog = viewModel.appCatalog()
+        val listed = catalog.appShortcuts(app.packageName, app.userSerial)
+        val shortcuts = if (lists != Lists.APPS) {
+            listed
+        } else {
+            listed + catalog.shortcutsFor(app.packageName, app.userSerial)
+                .filter { added -> added.isPinned && listed.none { it.id == added.id } }
+        }
         if (shortcuts.isEmpty()) {
             picked(ActionPick.App(app))
             return

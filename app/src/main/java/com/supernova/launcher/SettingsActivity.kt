@@ -62,6 +62,7 @@ import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.PinnedShortcuts
 import com.supernova.launcher.ui.Steppers
 import com.supernova.launcher.ui.WindowBlur
 import com.supernova.launcher.ui.dp
@@ -488,6 +489,7 @@ class SettingsActivity : AppCompatActivity() {
             },
             pickDesktopGrid = ::showDesktopGridDialog,
             editSearchChips = ::showSearchChipsEditor,
+            editPinnedShortcuts = { showPinnedShortcutsEditor() },
             pickDrawerGrid = ::showDrawerGridDialog,
             editFolderIcon = ::showFolderIconEditor,
             editBadgedApps = ::showBadgedAppsPicker,
@@ -2268,6 +2270,77 @@ class SettingsActivity : AppCompatActivity() {
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+    }
+
+    // The empty search window's pinned shortcuts: tap one to move or unpin
+    // it, Add picks another. `pins` is the list as last edited here, since
+    // the store's write lands after the dialog opens again.
+    private fun showPinnedShortcutsEditor(
+        pins: List<PinnedShortcuts.Pin> = PinnedShortcuts.decode(viewModel.state.value.prefs.searchPinnedShortcuts)
+    ) {
+        val builder = MaterialAlertDialogBuilder(this).setTitle(R.string.search_pinned_shortcuts)
+        if (pins.isEmpty()) {
+            builder.setMessage(R.string.search_pinned_shortcuts_empty)
+        } else {
+            builder.setItems(pins.map(::pinnedShortcutName).toTypedArray()) { _, which ->
+                showPinnedShortcutActions(pins, which)
+            }
+        }
+        builder
+            .setPositiveButton(R.string.search_pinned_shortcuts_add) { _, _ -> pickShortcutToPin(pins) }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun savePinnedShortcuts(pins: List<PinnedShortcuts.Pin>) {
+        viewModel.set(Pref.searchPinnedShortcuts, PinnedShortcuts.encode(pins))
+        showPinnedShortcutsEditor(pins)
+    }
+
+    private fun showPinnedShortcutActions(pins: List<PinnedShortcuts.Pin>, index: Int) {
+        val choices = buildList<Pair<Int, () -> List<PinnedShortcuts.Pin>>> {
+            if (index > 0) add(R.string.move_up to { PinnedShortcuts.moved(pins, index, -1) })
+            if (index < pins.lastIndex) add(R.string.move_down to { PinnedShortcuts.moved(pins, index, 1) })
+            add(R.string.search_unpin_shortcut to { pins.filterIndexed { at, _ -> at != index } })
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(pinnedShortcutName(pins[index]))
+            .setItems(choices.map { getString(it.first) }.toTypedArray()) { _, which ->
+                savePinnedShortcuts(choices[which].second())
+            }
+            .setNegativeButton(R.string.cancel) { _, _ -> showPinnedShortcutsEditor(pins) }
+            .show()
+    }
+
+    // The apps' own shortcuts, as the gesture picker offers them. An app
+    // itself can't be a pill.
+    private fun pickShortcutToPin(pins: List<PinnedShortcuts.Pin>) {
+        com.supernova.launcher.ui.ActionPickerSheet.showApps(
+            this, viewModel, getString(R.string.search_pinned_shortcuts_add)
+        ) { pick ->
+            if (pick is com.supernova.launcher.ui.ActionPick.Shortcut) {
+                val pin = PinnedShortcuts.Pin.of(
+                    pick.app.packageName, pick.shortcutId, pick.app.userSerial,
+                    pick.label.removePrefix("${pick.app.label}: ")
+                )
+                savePinnedShortcuts(if (pins.any { it.target == pin.target }) pins else pins + pin)
+            } else {
+                Toast.makeText(this, R.string.search_pin_needs_shortcut, Toast.LENGTH_SHORT).show()
+                showPinnedShortcutsEditor(pins)
+            }
+        }
+    }
+
+    // "App: Shortcut", from what the app publishes now, else the name kept
+    // when it was pinned.
+    private fun pinnedShortcutName(pin: PinnedShortcuts.Pin): String {
+        val catalog = viewModel.appCatalog()
+        val app = catalog.mainActivityFor(pin.packageName, pin.userSerial)
+        // The pinned ones too, as the window finds them (PinnedShortcuts.pills).
+        val shortcut = catalog.shortcutsFor(pin.packageName, pin.userSerial).firstOrNull { it.id == pin.shortcutId }
+        val name = (shortcut?.shortLabel ?: shortcut?.longLabel ?: pin.label).toString().ifEmpty { pin.shortcutId }
+        val full = app?.let { "${it.label}: $name" } ?: name
+        return if (shortcut == null) getString(R.string.search_pinned_shortcut_unavailable, full) else full
     }
 
     // The app pickers: search, ticked apps first, and nothing applied until

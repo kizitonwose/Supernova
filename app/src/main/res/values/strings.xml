@@ -925,6 +925,17 @@
     <string name="search_web_custom_invalid">Enter an address starting with https://</string>
     <string name="search_contacts">Search contacts</string>
     <string name="search_shortcuts">Search app shortcuts</string>
+    <string name="search_pinned_shortcuts">Pinned shortcuts</string>
+    <plurals name="search_pinned_shortcuts_count">
+        <item quantity="one">%d shortcut</item>
+        <item quantity="other">%d shortcuts</item>
+    </plurals>
+    <string name="search_pinned_shortcuts_empty">Pinned shortcuts show in the search window before you type. Add one here, or long-press a shortcut in search results.</string>
+    <string name="search_pinned_shortcuts_add">Add shortcut</string>
+    <string name="search_pinned_shortcut_unavailable">%1$s (unavailable)</string>
+    <string name="search_pin_shortcut">Pin to search window</string>
+    <string name="search_unpin_shortcut">Unpin from search window</string>
+    <string name="search_pin_needs_shortcut">Pick one of the app’s shortcuts, not the app</string>
     <string name="search_calculator">Calculator</string>
     <string name="search_hidden_apps">Search hidden apps</string>
     <string name="search_hidden_apps_summary">Hidden apps will appear in search results</string>

@@ -32,7 +32,7 @@ import com.supernova.launcher.search.SearchResult
 import com.supernova.launcher.ui.theme.Contrast
 import kotlin.math.roundToInt
 
-// The search window's list. Empty query: suggested-shortcut
+// The search window's list. Empty query: pinned-shortcut
 // pills, the recently opened apps, a hairline, then the drawer's folders and
 // every app as a grid. With a query: a calculation, the top hit as a card (its shortcuts as
 // pills), the other app matches as grid tiles with the matched letters
@@ -88,7 +88,7 @@ class SearchResultsAdapter(
         data class Frequent(val apps: List<LaunchableApp>) : Row
         // The WINDOW card's tabs: the picked one and its apps.
         data class AppTabs(val tab: SearchAppTab, val apps: List<LaunchableApp>) : Row
-        data class Shortcuts(val pills: List<SuggestedShortcuts.Pill>) : Row
+        data class Shortcuts(val pills: List<PinnedShortcuts.Pill>) : Row
         object Divider : Row
         // Tiles; each app carries the matched ranges to embolden (none in
         // the zero state's list, which leads with the drawer's folders).
@@ -251,7 +251,7 @@ class SearchResultsAdapter(
     @Suppress("LongParameterList")
     fun submitZeroState(
         prefs: LauncherPrefs,
-        shortcuts: List<SuggestedShortcuts.Pill>,
+        shortcuts: List<PinnedShortcuts.Pill>,
         frequentApps: List<LaunchableApp>,
         allApps: List<LaunchableApp>,
         folders: List<SearchResult.Folder> = emptyList(),
@@ -319,10 +319,7 @@ class SearchResultsAdapter(
             TYPE_RECENT_HEADER -> recentHeader(parent)
             TYPE_DIVIDER -> DividerHolder(ItemSearchDividerBinding.inflate(inflater, parent, false))
             TYPE_GRID -> GridHolder(fullWidth(SearchGridView(parent.context)) as SearchGridView)
-            TYPE_SHORTCUTS -> ShortcutsHolder(fullWidth(FlowLayout(parent.context).apply {
-                maxLines = 1
-                setPadding((16 * density).toInt(), (4 * density).toInt(), (16 * density).toInt(), 0)
-            }) as FlowLayout)
+            TYPE_SHORTCUTS -> shortcutsRow(parent)
             TYPE_PROVIDER_ICONS -> ProviderIconsHolder(fullWidth(FrequentAppsRowView(parent.context)) as FrequentAppsRowView)
             TYPE_FREQUENT -> FrequentHolder(fullWidth(FrequentAppsRowView(parent.context)) as FrequentAppsRowView)
             TYPE_APP_TABS -> AppTabsHolder(fullWidth(SearchAppTabsView(parent.context)) as SearchAppTabsView)
@@ -544,22 +541,48 @@ class SearchResultsAdapter(
         DrawerTileFit.apply(tile, look.rowPx, look.iconPx, look.fit)
     }
 
-    private inner class ShortcutsHolder(private val flow: FlowLayout) : RecyclerView.ViewHolder(flow) {
-        fun bind(pills: List<SuggestedShortcuts.Pill>) {
-            flow.removeAllViews()
-            pills.forEach { pill ->
+    // The pinned pills on one line that scrolls sideways: every pin the user
+    // chose stays in reach, where a single wrapping line dropped the ones
+    // that didn't fit. The side insets scroll with the pills.
+    private fun shortcutsRow(parent: ViewGroup): ShortcutsHolder {
+        val context = parent.context
+        val row = android.widget.LinearLayout(context).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            setPadding(context.dp(PILL_ROW_INSET_DP), context.dp(PILL_ROW_TOP_DP), context.dp(PILL_ROW_INSET_DP), 0)
+            clipChildren = false
+            clipToPadding = false
+        }
+        val scroll = android.widget.HorizontalScrollView(context).apply {
+            isHorizontalScrollBarEnabled = false
+            clipChildren = false
+            addView(row, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        return ShortcutsHolder(fullWidth(scroll) as android.widget.HorizontalScrollView, row)
+    }
+
+    private inner class ShortcutsHolder(
+        private val scroll: android.widget.HorizontalScrollView,
+        private val row: android.widget.LinearLayout
+    ) : RecyclerView.ViewHolder(scroll) {
+        fun bind(pills: List<PinnedShortcuts.Pill>) {
+            row.removeAllViews()
+            pills.forEachIndexed { index, pill ->
                 val shortcut = SearchResult.Shortcut(
                     pill.packageName, pill.shortcutId, pill.label, pill.userSerial, pill.icon
                 )
-                flow.addView(
-                    CardViewBinder.pill(
-                        flow.context, pill.icon, pill.label, textColor,
-                        onLongPress = { view -> callbacks.onShortcutLongPress(view, shortcut) }
-                    ) { view ->
-                        callbacks.onShortcut(view, shortcut)
-                    }
-                )
+                val view = CardViewBinder.pill(
+                    row.context, pill.icon, pill.label, textColor,
+                    onLongPress = { view -> callbacks.onShortcutLongPress(view, shortcut) }
+                ) { view ->
+                    callbacks.onShortcut(view, shortcut)
+                }
+                val params = android.widget.LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { if (index > 0) marginStart = row.context.dp(PILL_GAP_DP) }
+                row.addView(view, params)
             }
+            // A fresh window starts at the first pin.
+            scroll.scrollTo(0, 0)
         }
     }
 
@@ -860,6 +883,10 @@ class SearchResultsAdapter(
 
     private companion object {
         const val ACTION_TAG = "contact-action"
+        // The pinned pill row, as the wrapping row it replaced spaced it.
+        const val PILL_ROW_INSET_DP = 16
+        const val PILL_ROW_TOP_DP = 4
+        const val PILL_GAP_DP = 8
         const val TYPE_ROW = 0
         const val TYPE_CALC = 1
         const val TYPE_HEADER = 3

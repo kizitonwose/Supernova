@@ -485,6 +485,9 @@ data class LauncherPrefs(
     val searchWebCustomUrl: String = "",
     val searchContacts: Boolean = false,
     val searchShortcuts: Boolean = true,
+    // The shortcuts the empty search window shows as pills, in the user's
+    // order (PinnedShortcuts' JSON); "" = none.
+    val searchPinnedShortcuts: String = "",
     // Folder names (workspace and drawer groups) as search results. Off by
     // default.
     val searchFolders: Boolean = false,

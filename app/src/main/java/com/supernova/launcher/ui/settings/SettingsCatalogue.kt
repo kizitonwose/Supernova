@@ -87,6 +87,7 @@ object SettingsCatalogue {
         val pickLockMethod: () -> Unit = {},
         val editHiddenApps: () -> Unit = {},
         val editSearchChips: () -> Unit = {},
+        val editPinnedShortcuts: () -> Unit = {},
         val pickDrawerGrid: () -> Unit = {},
         // Show keyboard turned on while the drawer field opens global
         // search: asks to turn that off (#482).
@@ -1173,6 +1174,20 @@ object SettingsCatalogue {
                     R.string.search_shortcuts,
                     get = { it.searchShortcuts },
                     set = { viewModel.set(Pref.searchShortcuts, it) }
+                ),
+                // The empty window's pills: the user's own list, whatever
+                // Search app shortcuts says.
+                SettingItem.Row(
+                    R.string.search_pinned_shortcuts,
+                    subtitle = {
+                        val count = com.supernova.launcher.ui.PinnedShortcuts.decode(it.searchPinnedShortcuts).size
+                        if (count == 0) {
+                            context.getString(R.string.option_none)
+                        } else {
+                            context.resources.getQuantityString(R.plurals.search_pinned_shortcuts_count, count, count)
+                        }
+                    },
+                    onClick = actions.editPinnedShortcuts
                 ),
                 SettingItem.Toggle(
                     R.string.search_folders,

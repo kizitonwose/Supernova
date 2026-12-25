@@ -678,7 +678,7 @@ class SearchController(
         it.onContactLongPress = { view, contact -> onContactLongPress(view, contact) }
     }
 
-    // The empty search window: recent searches, suggested shortcuts, the
+    // The empty search window: recent searches, pinned shortcuts, the
     // recently opened apps, then - under a hairline - the drawer's folders
     // and every app that isn't in one. The floating WINDOW card has the
     // Frequent, Recent and New/Updated tabs with two rows of apps in place
@@ -693,13 +693,9 @@ class SearchController(
         val tab = appTab.tab.takeIf { windowMode() && prefs.searchRecentApps }
         val frequent = if (prefs.searchRecentApps) viewModel.suggestedApps(tab, gridColumns()) else emptyList()
         val queries = prefs.visibleRecentQueries(recentQueries)
-        // Suggested shortcuts are app shortcuts too: "Search app shortcuts"
-        // off leaves them out (#510).
-        val shortcuts = if (prefs.searchShortcuts) {
-            SuggestedShortcuts.pills(viewModel)
-        } else {
-            emptyList()
-        }
+        // The user's own pinned shortcuts. "Search app shortcuts" is about
+        // what a query finds, so it leaves these alone.
+        val shortcuts = PinnedShortcuts.pills(viewModel, prefs.searchPinnedShortcuts)
         // Folder members live inside their folder, as in the drawer.
         // A folder inside another (#229) lives inside it too.
         val groups = if (windowMode()) {

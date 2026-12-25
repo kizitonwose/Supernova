@@ -2311,6 +2311,7 @@ class LauncherActivity :
                     // install) runs a showing query again.
                     if (last != null) {
                         val searchOptionsChanged = last.prefs.searchShortcuts != state.prefs.searchShortcuts ||
+                            last.prefs.searchPinnedShortcuts != state.prefs.searchPinnedShortcuts ||
                             last.prefs.hiddenApps != state.prefs.hiddenApps ||
                             last.prefs.drawerGroups != state.prefs.drawerGroups
                         val searchAppsChanged = last.apps !== state.apps || last.pausedApps != state.pausedApps ||
@@ -4067,10 +4068,12 @@ class LauncherActivity :
         return menu
     }
 
-    // An app shortcut long-pressed in search:
-    // Add to Home and its app's App info. A drag pins it where it lands.
+    // An app shortcut long-pressed in search (a result or a pinned pill):
+    // Add to Home, Pin to / Unpin from the search window, and its app's App
+    // info. A drag pins it where it lands.
     private fun showShortcutItemMenu(anchor: View, shortcut: DragPayload.DrawerShortcut): SupernovaPopupMenu {
         val menu = newItemPopup()
+        addSearchPinRow(menu, shortcut)
         if (!desktopLocked && !viewModel.isPrivateSerial(shortcut.userSerial)) {
             menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add) {
                 placeTapped(viewModel.state.value.currentPage) { spot ->
@@ -4090,6 +4093,26 @@ class LauncherActivity :
         }
         menu.show(anchor, menuTouchX)
         return menu
+    }
+
+    // The empty search window's pills are the user's pinned shortcuts; this
+    // row adds one at the end or takes it out.
+    private fun addSearchPinRow(menu: SupernovaPopupMenu, shortcut: DragPayload.DrawerShortcut) {
+        val raw = viewModel.state.value.prefs.searchPinnedShortcuts
+        val pin = com.supernova.launcher.ui.PinnedShortcuts.Pin.of(
+            shortcut.packageName, shortcut.shortcutId, shortcut.userSerial, shortcut.label
+        )
+        val pinned = com.supernova.launcher.ui.PinnedShortcuts.isPinned(raw, pin.target)
+        menu.addRow(
+            getString(if (pinned) R.string.search_unpin_shortcut else R.string.search_pin_shortcut),
+            if (pinned) R.drawable.ic_menu_remove_item else R.drawable.ic_menu_pin
+        ) {
+            val pins = com.supernova.launcher.ui.PinnedShortcuts.toggled(raw, pin)
+            viewModel.set(
+                com.supernova.launcher.data.Pref.searchPinnedShortcuts,
+                com.supernova.launcher.ui.PinnedShortcuts.encode(pins)
+            )
+        }
     }
 
     // A drawer folder long-pressed: Add to Home puts a copy of it on the

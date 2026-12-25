@@ -98,6 +98,7 @@ class BackupRoundTripTest {
         searchWebProvider = WebProvider.DUCKDUCKGO,
         searchContacts = true,
         searchShortcuts = false,
+        searchPinnedShortcuts = """[{"target":"com.a|compose@0","label":"Compose"}]""",
         searchFolders = false,
         searchWindowMode = SearchWindowMode.WINDOW,
         searchAppsOneRow = true,
