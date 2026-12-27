@@ -4,10 +4,13 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.os.Build
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.core.view.ViewCompat
@@ -301,12 +304,17 @@ class SearchController(
         }
         isOpen = true
         onShown(!windowMode())
+        // The keyboard first: it takes a while to slide up, so it is asked
+        // for before the rows are built rather than after, and on its way
+        // while the card fades in.
+        ui.root.visibility = View.VISIBLE
+        ui.searchInput.requestFocus()
+        showKeyboard(ui.searchInput)
         showZeroState()
         loadRecentQueries()
         // From the top, where Recent searches sit, whatever was scrolled to
         // last time.
         ui.searchResults.scrollToPosition(0)
-        ui.root.visibility = View.VISIBLE
         ui.root.animate().cancel()
         val backdrop = binding.searchBackdrop
         backdrop.animate().cancel()
@@ -327,15 +335,25 @@ class SearchController(
             ui.root.translationY = 0f
             backdrop.alpha = 1f
         }
-        ui.searchInput.requestFocus()
-        keyboardPending = true
-        if (ui.searchInput.hasWindowFocus()) onWindowFocused()
     }
 
     private var keyboardPending = false
 
+    // Asked of the window at once on Android 11 and later, which brings the
+    // keyboard up as soon as it can, and again a frame on for older
+    // versions (a second ask while the keyboard is up changes nothing).
     // Search can open from a Home action before the launcher has window
-    // focus. Only replay that opening request, never a dismissed keyboard.
+    // focus: the request then waits for it (onWindowFocused).
+    private fun showKeyboard(input: EditText) {
+        keyboardPending = true
+        if (!input.hasWindowFocus()) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && input.hasFocus()) {
+            input.windowInsetsController?.show(WindowInsets.Type.ime())
+        }
+        onWindowFocused()
+    }
+
+    // Only replay that opening request, never a dismissed keyboard.
     fun onWindowFocused() {
         if (!keyboardPending) return
         val field = overlay?.searchInput ?: return
