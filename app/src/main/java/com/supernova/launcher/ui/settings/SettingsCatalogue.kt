@@ -1207,6 +1207,18 @@ object SettingsCatalogue {
                         }
                     }
                 ) { viewModel.set(Pref.searchWindowMode, it) },
+                // The floating card's arrival; the full-screen style keeps
+                // its own fade.
+                motionRows.choice(
+                    R.string.search_window_animation, ChoicePreview.SearchWindow,
+                    { it.searchWindowAnimation },
+                    { EnumLabels.of(it, com.supernova.launcher.ui.SearchWindowMotion.hasTopHole(context)) }
+                ) { viewModel.set(Pref.searchWindowAnimation, it) }
+                    .waitsOn(R.string.disable_animations, noAnimations)
+                    .blockedWhen(phoneAnimationsOff)
+                    .hiddenWhen {
+                        dependsOn(R.string.search_window_mode, it.searchWindowMode != SearchWindowMode.WINDOW)
+                    },
                 SettingItem.Toggle(
                     R.string.search_apps_one_row,
                     get = { it.searchAppsOneRow },

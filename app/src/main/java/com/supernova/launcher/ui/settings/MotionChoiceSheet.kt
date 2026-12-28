@@ -17,6 +17,7 @@ import com.supernova.launcher.ui.settings.preview.DrawerPreviewView
 import com.supernova.launcher.ui.settings.preview.LaunchPreviewView
 import com.supernova.launcher.ui.settings.preview.MotionPreviewParts
 import com.supernova.launcher.ui.settings.preview.PageEffectPreviewView
+import com.supernova.launcher.ui.settings.preview.SearchWindowPreviewView
 
 // The picker for a motion setting (#260, #294): the option in force plays on a
 // loop in a mini home screen above the list, and a tap on another option
@@ -129,6 +130,10 @@ object MotionChoiceSheet {
         is ChoicePreview.Drawer -> {
             val view = DrawerPreviewView(activity, viewModel.state.value.prefs, icons, columns)
             Triple(view, { i: Int -> ChoicePreview.Drawer.values.getOrNull(i)?.let(view::show) }, view::replay)
+        }
+        is ChoicePreview.SearchWindow -> {
+            val view = SearchWindowPreviewView(activity, viewModel.state.value.prefs, icons, columns)
+            Triple(view, { i: Int -> ChoicePreview.SearchWindow.values.getOrNull(i)?.let(view::show) }, view::replay)
         }
     }
 

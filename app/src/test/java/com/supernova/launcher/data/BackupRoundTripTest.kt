@@ -11,6 +11,7 @@ import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.PopupMenuStyle
 import com.supernova.launcher.ui.ScrollEffect
+import com.supernova.launcher.ui.SearchWindowAnimation
 import com.supernova.launcher.ui.NavBarButtons
 import com.supernova.launcher.ui.StatusBarIcons
 import com.supernova.launcher.ui.theme.PaletteSourceMode
@@ -109,6 +110,7 @@ class BackupRoundTripTest {
         searchPinnedShortcuts = """[{"target":"com.a|compose@0","label":"Compose"}]""",
         searchFolders = false,
         searchWindowMode = SearchWindowMode.WINDOW,
+        searchWindowAnimation = SearchWindowAnimation.FROM_CAMERA,
         searchAppsOneRow = true,
         searchContactCards = true,
         searchCards = false,

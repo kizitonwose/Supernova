@@ -18,6 +18,7 @@ import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerTabContent
 import com.supernova.launcher.ui.DrawerTabStyle
 import com.supernova.launcher.ui.DrawerTransition
+import com.supernova.launcher.ui.SearchWindowAnimation
 import com.supernova.launcher.ui.FolderMode
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.FolderScroll
@@ -323,6 +324,7 @@ object Pref {
     val searchPinnedShortcuts = text("search_pinned_shortcuts")
     val searchFolders = bool("search_folders")
     val searchWindowMode = choice("search_window_mode", SearchWindowMode.entries)
+    val searchWindowAnimation = choice("search_window_animation", SearchWindowAnimation.entries)
     val searchAppsOneRow = bool("search_apps_one_row")
     val searchContactCards = bool("search_contact_cards")
     val searchCards = bool("search_cards")

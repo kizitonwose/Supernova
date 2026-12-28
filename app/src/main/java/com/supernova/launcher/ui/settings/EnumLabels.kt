@@ -284,6 +284,20 @@ object EnumLabels {
         com.supernova.launcher.ui.DrawerTransition.FADE -> R.string.transition_fade
     }
 
+    // hasHole: whether the phone has a camera hole at the top to grow out
+    // of; without one, From camera says it plays as Rise.
+    @StringRes
+    fun of(
+        animation: com.supernova.launcher.ui.SearchWindowAnimation,
+        hasHole: Boolean = true
+    ): Int = when (animation) {
+        com.supernova.launcher.ui.SearchWindowAnimation.RISE -> R.string.window_animation_rise
+        com.supernova.launcher.ui.SearchWindowAnimation.FROM_CAMERA ->
+            if (hasHole) R.string.window_animation_from_camera else R.string.window_animation_from_camera_rise
+        com.supernova.launcher.ui.SearchWindowAnimation.ZOOM -> R.string.transition_zoom
+        com.supernova.launcher.ui.SearchWindowAnimation.DROP -> R.string.window_animation_drop
+    }
+
     fun of(sort: DrawerSort): Int = when (sort) {
         DrawerSort.ALPHA -> R.string.sort_alpha
         DrawerSort.ALPHA_REVERSE -> R.string.sort_alpha_reverse

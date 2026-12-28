@@ -135,6 +135,7 @@ class SearchController(
     var onContactAction: (Intent) -> Unit = {}
 
     private var overlay: ViewSearchOverlayBinding? = null
+    private var motion: SearchWindowAnimator? = null
     private var overlaySurface: Surface? = null
     private var drawerSurface: Surface? = null
     private var appliedStyle: List<Any?>? = null
@@ -315,27 +316,20 @@ class SearchController(
         // From the top, where Recent searches sit, whatever was scrolled to
         // last time.
         ui.searchResults.scrollToPosition(0)
-        ui.root.animate().cancel()
-        val backdrop = binding.searchBackdrop
-        backdrop.animate().cancel()
-        backdrop.visibility = if (windowMode()) View.VISIBLE else View.GONE
-        if (Animations.enabled(viewModel.state.value.prefs)) {
-            val duration = Animations.duration(viewModel.state.value.prefs, 160L)
-            ui.root.alpha = 0f
-            ui.root.translationY = binding.root.dp(24f)
-            ui.root.animate()
-                .alpha(1f).translationY(0f)
-                .setDuration(duration)
-                .setInterpolator(Motion.OUT)
-                .start()
-            backdrop.alpha = 0f
-            backdrop.animate().alpha(1f).setDuration(duration).setInterpolator(Motion.OUT).start()
-        } else {
-            ui.root.alpha = 1f
-            ui.root.translationY = 0f
-            backdrop.alpha = 1f
-        }
+        binding.searchBackdrop.visibility = if (windowMode()) View.VISIBLE else View.GONE
+        // The floating card arrives as its Window animation says; the
+        // full-screen panel keeps the fade and rise.
+        val prefs = viewModel.state.value.prefs
+        val animation = if (windowMode()) prefs.searchWindowAnimation else SearchWindowAnimation.RISE
+        windowMotion(ui).open(animation, prefs)
     }
+
+    // The card's open and close (SearchWindowMotion), made once.
+    private fun windowMotion(ui: ViewSearchOverlayBinding): SearchWindowAnimator =
+        motion ?: SearchWindowAnimator(
+            ui.root, { listOf(ui.searchPill, ui.searchResults) }, binding.searchBackdrop,
+            binding.root.dp(WINDOW_CORNER_DP)
+        ).also { motion = it }
 
     private var keyboardPending = false
 
@@ -379,26 +373,11 @@ class SearchController(
         ui.searchGhost.text = null
         ui.searchInput.clearFocus()
         imm()?.hideSoftInputFromWindow(ui.searchInput.windowToken, 0)
-        ui.root.animate().cancel()
-        val backdrop = binding.searchBackdrop
-        backdrop.animate().cancel()
-        if (Animations.enabled(viewModel.state.value.prefs)) {
-            val duration = Animations.duration(viewModel.state.value.prefs, 140L)
-            ui.root.animate()
-                .alpha(0f).translationY(binding.root.dp(16f))
-                .setDuration(duration)
-                .setInterpolator(Motion.OUT)
-                .withEndAction { if (!isOpen) ui.root.visibility = View.GONE }
-                .start()
-            if (backdrop.isVisible) {
-                backdrop.animate().alpha(0f).setDuration(duration).setInterpolator(Motion.OUT)
-                    .withEndAction { if (!isOpen) backdrop.visibility = View.GONE }
-                    .start()
+        windowMotion(ui).close(viewModel.state.value.prefs) {
+            if (!isOpen) {
+                ui.root.visibility = View.GONE
+                binding.searchBackdrop.visibility = View.GONE
             }
-        } else {
-            ui.root.alpha = 0f
-            ui.root.visibility = View.GONE
-            backdrop.visibility = View.GONE
         }
     }
 
@@ -854,7 +833,7 @@ class SearchController(
         }
         if (windowMode) {
             ui.root.background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
-                resolved.surface, null, binding.root.dp(24f)
+                resolved.surface, null, binding.root.dp(WINDOW_CORNER_DP)
             )
             ui.root.clipToOutline = true
         } else {
@@ -932,6 +911,8 @@ class SearchController(
         const val WINDOW_PILL_DP = 68f
         const val WINDOW_IME_GAP_DP = 8f
         const val WINDOW_FOOT_DP = 8f
+        // The floating card's corners, as its background draws them.
+        const val WINDOW_CORNER_DP = 24f
         const val RESULTS_FOOT_DP = 24f
         const val BAR_SHADOW_DP = 4f
         const val TOP_HIT_MIN_CHARS = 3

@@ -11,6 +11,7 @@ import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerTabContent
 import com.supernova.launcher.ui.DrawerTabStyle
 import com.supernova.launcher.ui.DrawerTransition
+import com.supernova.launcher.ui.SearchWindowAnimation
 import com.supernova.launcher.ui.FolderMode
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.FolderScroll
@@ -493,6 +494,9 @@ data class LauncherPrefs(
     // Search window presentation: IMMERSIVE (full-screen, the original) or
     // WINDOW (floating rounded card).
     val searchWindowMode: SearchWindowMode = SearchWindowMode.IMMERSIVE,
+    // How the WINDOW card arrives: RISE (its fade and short rise),
+    // FROM_CAMERA, ZOOM or DROP (SearchWindowAnimation names).
+    val searchWindowAnimation: SearchWindowAnimation = SearchWindowAnimation.RISE,
     // App results as one horizontal strip instead of vertical rows. On by
     // default.
     val searchAppsOneRow: Boolean = true,

@@ -268,4 +268,7 @@ sealed class ChoicePreview<T>(val values: List<T>) {
     object PageEffect : ChoicePreview<ScrollEffect>(ScrollEffect.entries)
     object Launch : ChoicePreview<LaunchAnimation>(LaunchAnimation.entries)
     object Drawer : ChoicePreview<DrawerTransition>(DrawerTransition.entries)
+    object SearchWindow : ChoicePreview<com.supernova.launcher.ui.SearchWindowAnimation>(
+        com.supernova.launcher.ui.SearchWindowAnimation.entries
+    )
 }
